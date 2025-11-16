@@ -1,0 +1,534 @@
+═══════════════════════════════════════════════════════════════════════════════
+                    DIAGRAMA DE CLASES - PLATAFORMA LOGÍSTICA
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              ENUMS                                          │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────┐  ┌──────────────────────────────────┐
+│ EstadoEnvio                     │  │ EstadoRepartidor                 │
+├─────────────────────────────────┤  ├──────────────────────────────────┤
+│ + SOLICITADO                    │  │ + ACTIVO                         │
+│ + ASIGNADO                      │  │ + INACTIVO                       │
+│ + EN_RUTA                       │  │ + EN_RUTA                        │
+│ + ENTREGADO                     │  │                                  │
+│ + INCIDENCIA                    │  └──────────────────────────────────┘
+└─────────────────────────────────┘
+
+┌─────────────────────────────────┐  ┌──────────────────────────────────┐
+│ EstadoPago                      │  │ TipoPago                         │
+├─────────────────────────────────┤  ├──────────────────────────────────┤
+│ + APROBADO                      │  │ + TARJETA_CREDITO                │
+│ + RECHAZADO                     │  │ + TARJETA_DEBITO                 │
+└─────────────────────────────────┘  │ + PSE                            │
+                                     │ + EFECTIVO                       │
+┌─────────────────────────────────┐  └──────────────────────────────────┘
+│ TipoUsuario                     │  
+├─────────────────────────────────┤  ┌──────────────────────────────────┐
+│ + USUARIO                       │  │ ServicioAdicional                │
+│ + ADMINISTRADOR                 │  ├──────────────────────────────────┤
+└─────────────────────────────────┘  │ + SEGURO(String, double)         │
+                                     │ + ENTREGA_PRIORITARIA(...)       │
+                                     │ + FRAGIL(...)                    │
+                                     │ + FIRMA_REQUERIDA(...)           │
+                                     │ + getNombre(): String            │
+                                     │ + getCostoAdicional(): double    │
+                                     └──────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        MODELOS / ENTIDADES                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ Usuario                                                                     │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ - idUsuario: String                                                        │
+│ - nombreCompleto: String                                                   │
+│ - correo: String                                                           │
+│ - telefono: String                                                         │
+│ - contrasena: String                                                       │
+│ - tipoUsuario: TipoUsuario                                                 │
+│ - direccionesFrecuentes: List<Direccion>                                   │
+│ - metodosPago: List<MetodoPago>                                            │
+│ - envios: List<Envio>                                                      │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + agregarDireccion(direccion: Direccion): void                             │
+│ + eliminarDireccion(direccion: Direccion): void                            │
+│ + agregarMetodoPago(metodo: MetodoPago): void                              │
+│ + eliminarMetodoPago(metodo: MetodoPago): void                             │
+│ + agregarEnvio(envio: Envio): void                                         │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                     1
+                                     │
+                                     │
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ Direccion                                                                   │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ - idDireccion: String                                                      │
+│ - alias: String                                                            │
+│ - calle: String                                                            │
+│ - ciudad: String                                                           │
+│ - latitud: double                                                          │
+│ - longitud: double                                                         │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + calcularDistancia(destino: Direccion): double                            │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ MetodoPago                                                                  │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ - idMetodoPago: String                                                     │
+│ - numeroTarjeta: String                                                    │
+│ - titular: String                                                          │
+│ - tipoPago: TipoPago                                                       │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + getNumeroOculto(): String                                                │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ Repartidor                                                                  │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ - idRepartidor: String                                                     │
+│ - nombre: String                                                           │
+│ - documento: String                                                        │
+│ - telefono: String                                                         │
+│ - estado: EstadoRepartidor                                                 │
+│ - zonaCobertura: String                                                    │
+│ - enviosAsignados: List<Envio>                                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + agregarEnvio(envio: Envio): void                                         │
+│ + removerEnvio(envio: Envio): void                                         │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                     1
+                                     │
+                                     │ 1..*
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ Envio                                                                       │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ - idEnvio: String                                                          │
+│ - origen: Direccion                                                        │
+│ - destino: Direccion                                                       │
+│ - peso: double                                                             │
+│ - volumen: double                                                          │
+│ - costo: double                                                            │
+│ - estado: EstadoEnvio                                                      │
+│ - fechaCreacion: LocalDateTime                                             │
+│ - fechaEstimadaEntrega: LocalDateTime                                      │
+│ - fechaEntregaReal: LocalDateTime                                          │
+│ - usuario: Usuario                                                         │
+│ - repartidor: Repartidor                                                   │
+│ - serviciosAdicionales: List<ServicioAdicional>                            │
+│ - pago: Pago                                                               │
+│ - historialEstados: List<String>                                           │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + agregarServicioAdicional(servicio: ServicioAdicional): void              │
+│ + calcularDistancia(): double                                              │
+│ + puedeCancelarse(): boolean                                               │
+│ + estaPago(): boolean                                                      │
+└─────────────────────────────────────────────────────────────────────────────┘
+          │ 1
+          │
+          │ 0..1
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ Pago                                                                        │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ - idPago: String                                                           │
+│ - monto: double                                                            │
+│ - fecha: LocalDateTime                                                     │
+│ - metodoPago: MetodoPago                                                   │
+│ - resultado: EstadoPago                                                    │
+│ - comprobante: String                                                      │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + esAprobado(): boolean                                                    │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ Tarifa                                                                      │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ - costoBasePorKm: double                                                   │
+│ - costoPorKilo: double                                                     │
+│ - costoPorVolumen: double                                                  │
+│ - recargoPrioridad: double                                                 │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ Empresa                                                                     │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ - usuarios: List<Usuario>                                                  │
+│ - repartidores: List<Repartidor>                                           │
+│ - envios: List<Envio>                                                      │
+│ - tarifa: Tarifa                                                           │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + agregarUsuario(usuario: Usuario): void                                   │
+│ + buscarUsuarioPorId(id: String): Usuario                                  │
+│ + buscarUsuarioPorCorreo(correo: String): Usuario                          │
+│ + autenticarUsuario(correo: String, contrasena: String): boolean          │
+│ + agregarRepartidor(repartidor: Repartidor): void                          │
+│ + buscarRepartidorPorId(id: String): Repartidor                            │
+│ + buscarRepartidoresDisponibles(): List<Repartidor>                        │
+│ + agregarEnvio(envio: Envio): void                                         │
+│ + buscarEnvioPorId(id: String): Envio                                      │
+│ + filtrarEnviosPorEstado(estado: EstadoEnvio): List<Envio>                │
+│ + asignarRepartidorAEnvio(idEnvio: String, idRepartidor: String): void     │
+│ + actualizarEstadoEnvio(idEnvio: String, nuevoEstado: EstadoEnvio): void   │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           SERVICIOS / CONTROLLERS                           │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ ServicioUsuarios                                                            │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ - empresa: Empresa                                                         │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + autenticarUsuario(correo: String, contrasena: String): Usuario          │
+│ + registrarUsuario(...): Usuario                                           │
+│ + actualizarUsuario(usuario: Usuario): void                                │
+│ + agregarDireccion(usuario: Usuario, direccion: Direccion): void          │
+│ + eliminarDireccion(usuario: Usuario, direccion: Direccion): void         │
+│ + agregarMetodoPago(usuario: Usuario, metodo: MetodoPago): void           │
+│ + consultarEnvios(usuario: Usuario): List<Envio>                          │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ ServicioEnvios                                                              │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ - empresa: Empresa                                                         │
+│ - facade: PlataformaFacade                                                 │
+│ - observador: SistemaObservableEnvio                                       │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + crearEnvio(...): Envio                                                   │
+│ + cancelarEnvio(idEnvio: String): void                                     │
+│ + actualizarEstado(idEnvio: String, nuevoEstado: EstadoEnvio): void       │
+│ + asignarRepartidor(idEnvio: String, idRepartidor: String): void          │
+│ + filtrarPorFecha(fecha: LocalDate): List<Envio>                          │
+│ + filtrarPorEstado(estado: EstadoEnvio): List<Envio>                      │
+│ + consultarEnvio(idEnvio: String): Envio                                   │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ ServicioCotizacion                                                          │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ - facade: PlataformaFacade                                                 │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + cotizarEnvio(...): CotizacionDTO                                         │
+│ + cotizarConServiciosAdicionales(...): CotizacionDTO                       │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ ServicioPagos                                                               │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ - facade: PlataformaFacade                                                 │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + procesarPago(envio: Envio, metodo: MetodoPago): Pago                    │
+│ + generarComprobante(pago: Pago): String                                   │
+│ + filtrarPorFecha(...): List<Pago>                                         │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ ServicioRepartidores                                                        │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ - empresa: Empresa                                                         │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + crearRepartidor(...): Repartidor                                         │
+│ + actualizarRepartidor(repartidor: Repartidor): void                       │
+│ + eliminarRepartidor(id: String): void                                     │
+│ + cambiarDisponibilidad(...): void                                         │
+│ + consultarEnviosAsignados(idRepartidor: String): List<Envio>             │
+│ + obtenerRepartidoresDisponibles(): List<Repartidor>                       │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ GeneradorReportes                                                           │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + generarReporteCSV(datos: List<ReporteDTO>, ruta: String): void          │
+│ + generarReportePDF(datos: List<ReporteDTO>, ruta: String): void          │
+│ + generarRutaReporte(tipoArchivo: String): String                          │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          PATRONES DE DISEÑO                                 │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ PlataformaLogisticaSingleton (Singleton)                                    │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ - instancia: PlataformaLogisticaSingleton                                  │
+│ - empresa: Empresa                                                         │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + getInstancia(): PlataformaLogisticaSingleton                             │
+│ + getEmpresa(): Empresa                                                    │
+│ + reset(): void                                                            │
+└─────────────────────────────────────────────────────────────────────────────┘
+          │
+          │ singleton
+          │
+          └──────> ┌─────────────────────────────────────────────────────────────┐
+                   │ Empresa                                                     │
+                   └─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ FactoryMetodoPago (Factory Method)                                          │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + crearMetodoPago(...): MetodoPago                                         │
+│ + crearMetodoPagoEfectivo(...): MetodoPago                                 │
+│ + crearMetodoPagoTarjeta(...): MetodoPago                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ EnvioBuilder (Builder)                                                      │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ - envio: Envio                                                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + conId(id: String): EnvioBuilder                                          │
+│ + conOrigen(origen: Direccion): EnvioBuilder                               │
+│ + conDestino(destino: Direccion): EnvioBuilder                             │
+│ + conPeso(peso: double): EnvioBuilder                                      │
+│ + conVolumen(volumen: double): EnvioBuilder                                │
+│ + conCosto(costo: double): EnvioBuilder                                    │
+│ + conUsuario(usuario: Usuario): EnvioBuilder                               │
+│ + conRepartidor(repartidor: Repartidor): EnvioBuilder                      │
+│ + conEstado(estado: EstadoEnvio): EnvioBuilder                             │
+│ + agregarServicioAdicional(servicio: ServicioAdicional): EnvioBuilder      │
+│ + construir(): Envio                                                       │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ PlataformaFacade (Facade)                                                   │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ - empresa: Empresa                                                         │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + cotizarEnvio(...): ResultadoCotizacion                                   │
+│ + procesarSolicitudCompleta(...): void                                     │
+│ + procesarPago(monto: double, metodo: MetodoPago): Pago                   │
+│ + notificarCambioEstado(envio: Envio): void                                │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ ServicioAdicionalDecorator (Decorator) [Interface]                          │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + calcularCostoAdicional(envio: Envio): double                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                     ▲
+                                     │ implements
+                                     │
+          ┌──────────────────────────┴──────────────────────────┐
+          │                                                      │
+┌─────────────────────────┐                        ┌──────────────────────────┐
+│ DecoratorSeguro         │                        │ DecoratorPrioritario     │
+├─────────────────────────┤                        ├──────────────────────────┤
+│ + calcularCostoAdicional│                        │ + calcularCostoAdicional │
+│   (envio: Envio):       │                        │   (envio: Envio):        │
+│   double                │                        │   double                 │
+└─────────────────────────┘                        └──────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ ReporteProxy (Proxy)                                                        │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ - reporteReal: ReporteReal                                                  │
+│ - usuario: Usuario                                                          │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + generarReporte(...): List<ReporteDTO>                                     │
+│ - tienePermisos(): boolean                                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+          │
+          │ delegación
+          │
+          └──────> ┌─────────────────────────────────────────────────────────────┐
+                   │ ReporteReal                                                 │
+                   ├─────────────────────────────────────────────────────────────┤
+                   │ - empresa: Empresa                                          │
+                   ├─────────────────────────────────────────────────────────────┤
+                   │ + generarReporte(...): List<ReporteDTO>                     │
+                   │ - generarReporteEnvios(...): List<ReporteDTO>               │
+                   │ - generarReporteIngresos(...): List<ReporteDTO>             │
+                   │ - generarReporteEstados(...): List<ReporteDTO>              │
+                   └─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ CalculoTarifaStrategy (Strategy) [Interface]                                │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + calcularTarifa(envio: Envio): double                                      │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                     ▲
+                                     │ implements
+                                     │
+          ┌──────────────────────────┴──────────────────────────┐
+          │                                                      │
+┌─────────────────────────┐                        ┌──────────────────────────┐
+│ CalculoTarifaEstandar   │                        │ CalculoTarifaPrioritaria │
+├─────────────────────────┤                        ├──────────────────────────┤
+│ - costoBasePorKm: double│                        │ - calculoEstandar:       │
+│ - costoPorKilo: double  │                        │   CalculoTarifaEstandar  │
+│ - costoPorVolumen:      │                        │                          │
+│   double                │                        │ + calcularTarifa(...):   │
+│                         │                        │   double                 │
+│ + calcularTarifa(...):  │                        └──────────────────────────┘
+│   double                │
+└─────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ ObservadorEnvio (Observer) [Interface]                                      │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + actualizar(idEnvio: String, nuevoEstado: EstadoEnvio): void              │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                     ▲
+                                     │ implements
+                                     │
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ NotificacionUsuario                                                         │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ - nombreUsuario: String                                                     │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + actualizar(idEnvio: String, nuevoEstado: EstadoEnvio): void              │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ SistemaObservableEnvio                                                      │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ - observadores: List<ObservadorEnvio>                                       │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + agregarObservador(observador: ObservadorEnvio): void                     │
+│ + removerObservador(observador: ObservadorEnvio): void                     │
+│ + notificarCambio(idEnvio: String, nuevoEstado: EstadoEnvio): void        │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ Comando (Command) [Interface]                                               │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + ejecutar(): void                                                          │
+│ + deshacer(): void                                                          │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                     ▲
+                                     │ implements
+                                     │
+          ┌──────────────────────────┴──────────────────────────┐
+          │                                                      │
+┌─────────────────────────┐                        ┌──────────────────────────┐
+│ ComandoCrearEnvio       │                        │ ComandoActualizarEstado  │
+├─────────────────────────┤                        ├──────────────────────────┤
+│ - empresa: Empresa      │                        │ - empresa: Empresa       │
+│ - envio: Envio          │                        │ - idEnvio: String        │
+│ - ejecutado: boolean    │                        │ - nuevoEstado: Estado    │
+│                         │                        │ - estadoAnterior: Estado │
+│ + ejecutar(): void      │                        │ - ejecutado: boolean     │
+│ + deshacer(): void      │                        │                          │
+└─────────────────────────┘                        │ + ejecutar(): void       │
+                                                    │ + deshacer(): void       │
+                                                    └──────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                               DTOs                                          │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ ReporteDTO                                                                  │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ - tipo: String                                                              │
+│ - id: String                                                                │
+│ - fecha: LocalDateTime                                                      │
+│ - estado: String                                                            │
+│ - monto: double                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ CotizacionDTO                                                               │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ - costoBase: double                                                         │
+│ - costoPeso: double                                                         │
+│ - costoVolumen: double                                                      │
+│ - costoPrioridad: double                                                    │
+│ - costoTotal: double                                                        │
+│ - distancia: double                                                         │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ MetricaDTO                                                                  │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ - nombre: String                                                            │
+│ - valor: double                                                             │
+│ - unidad: String                                                            │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        VISTAS Y CONTROLADORES                               │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ LoginViewController                                                         │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + iniciarSesion(): void                                                     │
+│ + irARegistro(): void                                                       │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ RegistroViewController                                                      │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + registrar(): void                                                         │
+│ + volverAlLogin(): void                                                     │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ UsuarioViewController                                                       │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + mostrarNuevoEnvio(): void                                                 │
+│ + mostrarMisEnvios(): void                                                  │
+│ + mostrarCotizacion(): void                                                 │
+│ + mostrarHistorial(): void                                                  │
+│ + mostrarPerfil(): void                                                     │
+│ + cerrarSesion(): void                                                      │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ AdminViewController                                                         │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ + mostrarUsuarios(): void                                                   │
+│ + mostrarRepartidores(): void                                               │
+│ + mostrarEnvios(): void                                                     │
+│ + mostrarMetricas(): void                                                   │
+│ + mostrarReportes(): void                                                   │
+│ + cerrarSesion(): void                                                      │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+                          RELACIONES RESUMIDAS
+
+ASOCIACIONES:
+- Usuario 1..* -----> Direccion (direccionesFrecuentes)
+- Usuario 1..* -----> MetodoPago (metodosDePago)
+- Usuario 1..* -----> Envio (envios)
+- Repartidor 1..* --> Envio (enviosAsignados)
+- Envio 0..1 ------> Pago (pago)
+- Envio 1 ---------> Usuario (usuario)
+- Envio 0..1 ------> Repartidor (repartidor)
+- Envio 1 ---------> Direccion (origen, destino)
+- Envio 1..* ------> ServicioAdicional (serviciosAdicionales)
+- Pago 1 ----------> MetodoPago (metodoPago)
+- Empresa 1..* -----> Usuario (usuarios)
+- Empresa 1..* -----> Repartidor (repartidores)
+- Empresa 1..* -----> Envio (envios)
+- Empresa 1 ---------> Tarifa (tarifa)
+
+PATRONES IMPLEMENTADOS:
+✓ Singleton: PlataformaLogisticaSingleton
+✓ Factory Method: FactoryMetodoPago
+✓ Builder: EnvioBuilder
+✓ Facade: PlataformaFacade
+✓ Decorator: ServicioAdicionalDecorator y sus implementaciones
+✓ Proxy: ReporteProxy -> ReporteReal
+✓ Strategy: CalculoTarifaStrategy y sus implementaciones
+✓ Observer: SistemaObservableEnvio + ObservadorEnvio
+✓ Command: Comando y sus implementaciones
+
+PRINCIPIOS SOLID:
+✓ SRP: Cada clase tiene una responsabilidad única
+✓ OCP: Extensión sin modificación (Strategy, Decorator, Factory)
+✓ LSP: Sustitución correcta (Observer, Command, Decorator)
+✓ ISP: Interfaces específicas (Command, Observer, Strategy, Decorator)
+✓ DIP: Dependencia de abstracciones (Strategy, Observer, Command)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+
